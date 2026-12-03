@@ -28,7 +28,7 @@
 #
 # Usage:
 #   ./tests/run-tests.sh              # run the whole suite
-#   ./tests/run-tests.sh -k version   # only tests whose name matches 'version'
+#   ./tests/run-tests.sh -k version   # only tests whose file name contains 'version'
 set -uo pipefail
 
 HERE="$(cd "$(dirname "$(realpath "${BASH_SOURCE[0]}")")" && pwd)"
@@ -36,7 +36,24 @@ FILTER="${2:-}"
 [ "${1:-}" = "-k" ] || FILTER=""
 
 mapfile -t TESTS < <(find "${HERE}" -maxdepth 1 \( -name 'test_*.sh' -o -name 'test_*.py' \) -type f | sort)
-[ -n "${FILTER}" ] && mapfile -t TESTS < <(printf '%s\n' "${TESTS[@]}" | grep -- "${FILTER}" || true)
+# Match the file name only: the checkout's own path (a worktree such as
+# .../95-patch-portability-test) would otherwise match every test.
+if [ -n "${FILTER}" ]; then
+    SELECTED=()
+    for t in "${TESTS[@]}"; do
+        case "$(basename "${t}")" in *"${FILTER}"*) SELECTED+=("${t}") ;; esac
+    done
+    TESTS=("${SELECTED[@]}")
+fi
+
+# A test that needs an optional source (an AOSP tree, a kernel) may skip only
+# when the whole suite runs; run alone, or picked with -k, it fails instead,
+# because someone asked for that check by name.
+if [ -z "${FILTER}" ]; then
+    export LBI_FULL_SUITE=1
+else
+    unset LBI_FULL_SUITE
+fi
 
 # SKIP_QEMU=1 drops the kernel matrix. test.sh runs it as its own step so that a
 # missing kernel can be reported as a failure rather than a silent skip; this
