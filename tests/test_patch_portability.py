@@ -42,7 +42,9 @@
 # Neither working tree is touched: each check runs against a temporary index
 # read from the tag.
 #
-# Skips cleanly (exit 0) when git is missing or no upstream source is found.
+# With git missing or no upstream source found it skips (exit 0) only inside
+# the full suite (tests/run-tests.sh with no -k sets LBI_FULL_SUITE=1); run
+# alone, or picked with -k, it fails (exit 1), since the check was asked for.
 #
 # Run: python3 tests/test_patch_portability.py
 #      python3 tests/test_patch_portability.py --tag android-13.0.0_r74 \
@@ -166,6 +168,15 @@ def classify(up, idx, patch_file):
     return FORWARD if fwd else REVERSE if rev else NEITHER
 
 
+def unavailable(why):
+    """Skip inside the full suite; fail when this check was asked for alone."""
+    if os.environ.get("LBI_FULL_SUITE") == "1":
+        print("  SKIP  #95 patch portability - " + why)
+        return 0
+    print("  FAIL  #95 patch portability - " + why)
+    return 1
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Check each hunk of patches/*.patch forward and in reverse "
@@ -181,8 +192,7 @@ def main():
     a = ap.parse_args()
 
     if shutil.which("git") is None:
-        print("  SKIP  #95 patch portability - git not available")
-        return 0
+        return unavailable("git not available")
     pinned = pinned_tag()
     report = bool(a.tag)
     tags = a.tag or ([pinned] if pinned else [])
@@ -197,9 +207,8 @@ def main():
         ups = {n: Upstream(n, a.aosp, android, work) for n in names}
         missing = [n for n, u in ups.items() if u.repo is None]
         if missing:
-            print("  SKIP  #95 patch portability - no upstream source for %s "
-                  "(set AOSP_DIR, or run clone-android-binder-repo.sh)" % ", ".join(missing))
-            return 0
+            return unavailable("no upstream source for %s (set AOSP_DIR, or run "
+                               "clone-android-binder-repo.sh)" % ", ".join(missing))
 
         failed = 0
         width = max(len(t) for t in tags)
