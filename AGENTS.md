@@ -151,17 +151,17 @@ Required variables: `BUILD_HOST_AIDL=OFF` and `BINDER_PROTOCOL=7|8`. The ELF cla
 
 ## Reference Files
 
-- [BUILD.md](../BUILD.md): Authoritative build guide - Yocto integration, CMake variables, runtime setup
-- [README.md](../README.md): Quick start, build commands, output structure
-- [example/generate_cpp.sh](../example/generate_cpp.sh): AIDL codegen workflow reference
-- [host/aidl_ops.py](../host/aidl_ops.py): Interface versioning CLI (run with `--help`)
-- [CMakeLists.txt](../CMakeLists.txt): Core build logic - see lines 90–110 (warnings), 240+ (AidlGenerator)
-- [clone-android-binder-repo.sh](../clone-android-binder-repo.sh): AOSP source management and patching
-- [CHANGELOG.md](../CHANGELOG.md): Version history - latest is 1.1.0 with AIDL versioning support
+- [BUILD.md](BUILD.md): Authoritative build guide - Yocto integration, CMake variables, runtime setup
+- [README.md](README.md): Quick start, build commands, output structure
+- [example/generate_cpp.sh](example/generate_cpp.sh): AIDL codegen workflow reference
+- [host/aidl_ops.py](host/aidl_ops.py): Interface versioning CLI (run with `--help`)
+- [CMakeLists.txt](CMakeLists.txt): Core build logic - see lines 90–110 (warnings), 240+ (AidlGenerator)
+- [clone-android-binder-repo.sh](clone-android-binder-repo.sh): AOSP source management and patching
+- [CHANGELOG.md](CHANGELOG.md): Version history - latest is 1.1.0 with AIDL versioning support
 
 ---
 **AI agents:** Follow these conventions strictly. When in doubt:
-1. Check [BUILD.md](../BUILD.md) for build system and Yocto integration
-2. Check [README.md](../README.md) for quick start and workflow
+1. Check [BUILD.md](BUILD.md) for build system and Yocto integration
+2. Check [README.md](README.md) for quick start and workflow
 3. Read script `--help` output for usage patterns
 4. Never modify `android/` contents directly - use patches in `patches/` directory
